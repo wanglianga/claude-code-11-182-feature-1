@@ -15,7 +15,15 @@ function CarMark() {
   );
 }
 
-export default function Header({ onStaffEntry }: { onStaffEntry: () => void }) {
+export default function Header({
+  onStaffEntry,
+  customerView,
+  onSwitchCustomer,
+}: {
+  onStaffEntry: () => void;
+  customerView: 'check' | 'transfer';
+  onSwitchCustomer: (view: 'check' | 'transfer') => void;
+}) {
   const { lang, setLang, t } = useLang();
   const { session, logout } = useSession();
 
@@ -62,18 +70,38 @@ export default function Header({ onStaffEntry }: { onStaffEntry: () => void }) {
               </button>
             </>
           ) : (
-            <button type="button" className="header-link" data-testid="open-staff-login" onClick={onStaffEntry}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M12 2l8 4v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-4z"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinejoin="round"
-                />
-                <path d="M9 12l2 2 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span className="label-text">{t('nav.staffEntry')}</span>
-            </button>
+            <>
+              <div className="view-switch" role="group" aria-label={t('nav.customer')} data-testid="customer-view-switch">
+                <button
+                  type="button"
+                  data-testid="view-check"
+                  aria-pressed={customerView === 'check'}
+                  onClick={() => onSwitchCustomer('check')}
+                >
+                  {t('nav.check')}
+                </button>
+                <button
+                  type="button"
+                  data-testid="view-transfer"
+                  aria-pressed={customerView === 'transfer'}
+                  onClick={() => onSwitchCustomer('transfer')}
+                >
+                  {t('nav.transfer')}
+                </button>
+              </div>
+              <button type="button" className="header-link" data-testid="open-staff-login" onClick={onStaffEntry}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M12 2l8 4v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-4z"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                  />
+                  <path d="M9 12l2 2 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="label-text">{t('nav.staffEntry')}</span>
+              </button>
+            </>
           )}
         </div>
       </div>

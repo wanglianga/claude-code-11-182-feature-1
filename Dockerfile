@@ -17,7 +17,9 @@ WORKDIR /app
 ENV NODE_ENV=production \
     PORT=8080 \
     HOST=0.0.0.0
-COPY server.mjs ./
+# server.mjs 挂载 server-map.mjs；地图目录数据前后端共用同一份 ESM（src/shared）。
+COPY server.mjs server-map.mjs ./
+COPY --from=build /app/src/shared/transfer-catalog.mjs ./src/shared/transfer-catalog.mjs
 COPY --from=build /app/dist ./dist
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=4s --start-period=5s --retries=3 \

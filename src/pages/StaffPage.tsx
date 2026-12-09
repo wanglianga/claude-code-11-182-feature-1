@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import type { HandoverRecord, Receipt, VehicleHandover, ConditionItem } from '../types';
 import { useLang, useStore, useSession } from '../state/store';
+import { useTransferStore } from '../state/transfer-store';
 import { CONDITION_ITEMS, type StringKey } from '../i18n/strings';
 import { moneyForLang } from '../data/seed';
 import StatusBadge from '../components/StatusBadge';
+import TransferHandoverPanel from '../components/TransferHandoverPanel';
 
 function HandoverPanel({ receipt, onSubmit }: { receipt: Receipt; onSubmit: (record: HandoverRecord) => void }) {
   const { t, lang } = useLang();
@@ -167,11 +169,68 @@ function HandoverPanel({ receipt, onSubmit }: { receipt: Receipt; onSubmit: (rec
   );
 }
 
+function TransferQueue() {
+  const { t } = useLang();
+  const { orders } = useTransferStore();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const queue = orders.filter((o) => o.status === 'confirmed');
+  const handled = orders.filter((o) => o.status === 'handled');
+  const selected = orders.find((o) => o.id === selectedId) ?? queue[0] ?? handled[0];
+
+  return (
+    <div className="work-grid">
+      <aside>
+        <h2 className="section-title" style={{ marginBottom: 10 }}>
+          <span className="num">1</span>{t('transfer.staff.queueTitle', { n: queue.length })}
+        </h2>
+        <div className="queue-list" data-testid="transfer-queue">
+          {queue.length === 0 && handled.length === 0 && (
+            <div className="queue-empty" data-testid="transfer-queue-empty">{t('transfer.staff.empty')}</div>
+          )}
+          {orders.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              className="queue-item"
+              data-testid="transfer-queue-item"
+              data-id={o.id}
+              data-status={o.status}
+              aria-current={selected?.id === o.id}
+              onClick={() => setSelectedId(o.id)}
+            >
+              <span className="qi-top">
+                <span className="qi-id rect-code">{o.id}</span>
+                <span className={`badge ${o.status === 'handled' ? 'released' : ''}`}>{o.status === 'handled' ? '✓ handled' : 'confirmed'}</span>
+              </span>
+              <span className="qi-meta">
+                <span>{o.kind === 'same_station' ? t('transfer.kind.same') : t('transfer.kind.cross')}</span>
+                <span className="rect-code">{o.disabledVehicleId} → {o.newVehicleId}</span>
+                <span className="rect-code">{o.selectedLineId ?? '—'}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </aside>
+
+      <section>
+        {selected ? (
+          <TransferHandoverPanel key={selected.id} order={selected} />
+        ) : (
+          <div className="card queue-empty" style={{ minHeight: 200, display: 'grid', placeItems: 'center' }}>
+            {t('transfer.staff.empty')}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
 export default function StaffPage() {
   const { t } = useLang();
   const { receipts, submitHandover } = useStore();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [justSubmitted, setJustSubmitted] = useState<string | null>(null);
+  const [tab, setTab] = useState<'receipts' | 'transfers'>('receipts');
 
   const queue = receipts.filter((r) => r.status === 'confirmed');
   const selected = queue.find((r) => r.id === selectedId) ?? queue[0];
@@ -185,6 +244,33 @@ export default function StaffPage() {
           <p>{t('staff.subtitle')}</p>
         </div>
 
+        <div className="tab-bar" role="tablist" data-testid="staff-tab-bar">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'receipts'}
+            className={`tab-btn ${tab === 'receipts' ? 'is-active' : ''}`}
+            data-testid="staff-tab-receipts"
+            onClick={() => setTab('receipts')}
+          >
+            {t('transfer.staff.tabReceipts')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'transfers'}
+            className={`tab-btn ${tab === 'transfers' ? 'is-active' : ''}`}
+            data-testid="staff-tab-transfers"
+            onClick={() => setTab('transfers')}
+          >
+            {t('transfer.staff.tabTransfers')}
+          </button>
+        </div>
+
+        {tab === 'transfers' ? (
+          <TransferQueue />
+        ) : (
+        <>
         {submittedReceipt && submittedReceipt.status === 'handed_over' && (
           <div className="notice-banner ok" data-testid="staff-submitted" style={{ marginBottom: 14 }}>
             ✓ {t('staff.submitted')}（{submittedReceipt.id}）
@@ -241,6 +327,8 @@ export default function StaffPage() {
             )}
           </section>
         </div>
+        </>
+        )}
       </div>
     </main>
   );

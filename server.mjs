@@ -11,6 +11,7 @@ import { createReadStream } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
+import { handleMapApi } from './server-map.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(__dirname, 'dist');
@@ -65,6 +66,12 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === '/health') {
       sendJson(res, 200, { ok: true, service: 'shared-station-workbench', ts: Date.now() });
+      return;
+    }
+
+    // 换车地图 API（NDJSON 流式大响应体，自行处理 gzip 与延迟）
+    if (pathname.startsWith('/api/')) {
+      handleMapApi(req, res, url);
       return;
     }
 
