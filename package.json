@@ -1,0 +1,28 @@
+{
+  "name": "shared-station-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "共享车辆取还车工作台：中文/阿拉伯语，顾客核对、站员交钥匙与车况、调度员放行",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "start": "node server.mjs",
+    "verify": "npm run build && node scripts/verify.mjs",
+    "fonts:audit": "python3 scripts/font-audit.py"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@fontsource/noto-kufi-arabic": "^5.2.5",
+    "@fontsource/noto-sans-arabic": "^5.2.5",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7"
+  }
+}

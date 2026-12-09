@@ -1,0 +1,10 @@
+node_modules
+dist
+reports
+.git
+.gitignore
+*.log
+.DS_Store
+.venv-fonts
+README.md
+scripts

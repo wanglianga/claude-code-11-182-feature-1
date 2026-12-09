@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f5132" />
+    <title>共享车辆取还车工作台 · محطة السيارات المشتركة</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      // 首帧前确定语言与方向，避免阿语 RTL 闪烁；语言来源：URL ?lang= 优先，其次本地记忆。
+      (function () {
+        try {
+          var p = new URLSearchParams(location.search).get('lang');
+          var saved = localStorage.getItem('station-lang-v1');
+          var lang = p === 'ar' || p === 'zh' ? p : (saved === 'ar' || saved === 'zh' ? saved : 'zh');
+          document.documentElement.lang = lang === 'ar' ? 'ar' : 'zh-CN';
+          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+          document.documentElement.className = 'lang-' + lang;
+        } catch (e) {
+          document.documentElement.lang = 'zh-CN';
+          document.documentElement.dir = 'ltr';
+          document.documentElement.className = 'lang-zh';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
